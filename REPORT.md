@@ -28,6 +28,36 @@ the web server, the subscribe + login flow, per-visit tokens, and a token-protec
 | "Every visit has its own token" | Per-session tokens (`secrets.token_urlsafe`) logged with a timestamp; HTTP is **stateless**, so the token is how the server recognises a visit | `log_visit()`, `find_by_token()` |
 | New / returning / frequent deals | Server-side state (the log) used to personalise the response | `tier_for()`, `tier_block()` |
 
+## 2b. Course-concepts checklist (use this as your slide / closing summary)
+
+Terminology follows the usual networking-textbook web chapter (client-server model, sockets, HTTP). Check the names
+against your own syllabus and swap in your instructor's wording.
+
+| # | Concept | Used? | Where / how to show it live |
+|---|---|---|---|
+| 1 | Client-server architecture | Yes | Browser = client, `server.py` = server; run both side by side |
+| 2 | Application layer vs transport layer | Yes | HTTP text (`routes.py`) carried on a TCP stream (`server.py`) |
+| 3 | TCP sockets: `bind/listen/accept/recv/send/close` | Yes | `server.py` `main()` and `handle_connection()` |
+| 4 | TCP connection setup (3-way handshake), ports | Yes | `listen()` on port 8080; one connection per request in the terminal log |
+| 5 | TCP = reliable byte stream, no message boundaries | Yes | `read_request()` loops on `recv()` until `\r\n\r\n` + `Content-Length` bytes |
+| 6 | HTTP request format (request line, headers, blank line, body) | Yes | `parse_head()`; `curl -v http://localhost:8080/` shows it raw |
+| 7 | HTTP response format (status line, headers, body) | Yes | `build_response()` |
+| 8 | HTTP methods: GET, POST, HEAD | Yes | GET pages/images, POST forms, HEAD = headers only (`curl -I`) |
+| 9 | Status codes 200, 304, 400, 403, 404, 405, 413, 500 | Yes | Section 5; demo each with curl |
+| 10 | Header fields: Content-Type, Content-Length, Date, Last-Modified, Allow, Set-Cookie, Cookie | Yes | `curl -i` on any URL |
+| 11 | MIME types / binary content (HTML, CSS, PNG, JPEG) | Yes | `CONTENT_TYPES`; each image is its own request |
+| 12 | **Cookies** (user-server state on top of stateless HTTP) | Yes | `Set-Cookie: session=...` on subscribe/login; after subscribing, plain `/deals` works because the browser sends the cookie back |
+| 13 | **Web caching / conditional GET** (`If-Modified-Since` -> 304, no body) | Yes | `curl -i -H "If-Modified-Since: <Last-Modified value>" localhost:8080/style.css` |
+| 14 | Query strings and form encoding (`application/x-www-form-urlencoded`) | Yes | `/deals?token=...`; `parse_form()` |
+| 15 | Concurrency: multithreaded server | Yes | Thread per connection; stalled-client demo in the README |
+| 16 | HTTP is stateless -> server-side state (tokens, visit log) | Yes | `subscribers.log`, `tier_for()` |
+| 17 | Security: access control (403), input validation, path traversal, XSS escaping | Yes | Section 7 |
+| 18 | Non-persistent HTTP (`Connection: close`) | Yes, by choice | One TCP connection per object. Persistent connections would reuse one; trade-off discussed in Q&A |
+| 19 | UDP sockets | No | Not needed: HTTP runs over TCP. Contrast: UDP has no handshake or reliability |
+| 20 | DNS | Indirectly | The browser resolves `localhost` to 127.0.0.1 before connecting |
+| 21 | HTTPS / TLS | No | Plain HTTP; limitation noted in section 7 |
+| 22 | Persistent connections / pipelining, HTTP/2 | No | Non-persistent is simpler; future work |
+
 ## 3. Life of one request
 
 | Step | What happens | Layer | Code |
@@ -84,7 +114,7 @@ per request (not a static file). Thresholds are two constants in `routes.py` (`R
 - Path traversal (`GET /../server.py`): paths resolved with `realpath` must stay inside `public/` -> 404.
 - XSS: names/emails are HTML-escaped (tested with `<script>`).
 - Malformed input tested: garbage request line, bad/huge `Content-Length`, null byte in path (found and fixed a crash).
-- **Limitations (say them out loud):** tokens in URLs leak via history/`Referer`; email-only login means anyone who knows
+- **Limitations (say them out loud):** the session cookie is `HttpOnly` but not `Secure` (no HTTPS); tokens in URLs leak via history/`Referer`; email-only login means anyone who knows
   an email can log in as that customer; no HTTPS; thread-per-connection doesn't scale to thousands of clients;
   no keep-alive, caching or HEAD.
 
@@ -93,9 +123,10 @@ per request (not a static file). Thresholds are two constants in `routes.py` (`R
 1. **Idea (30 s).** "Small local businesses want to reward customers. My MVP: visitors see promotions, subscribe to unlock exclusive deals, and returning customers log in for rewards. I built the networking core from scratch with raw sockets."
 2. **Demo (90 s)** with the terminal visible beside the browser:
    - Home page loads: point at the terminal lines for `/`, `/style.css`, `/images/logo.png` ("one page = several separate HTTP requests").
-   - Click the subscribe prompt area, then `/deals` without a token: **403**. Type `/nope`: **404**.
+   - `/deals` without a token (before subscribing): **403**. Type `/nope`: **404**. (After you subscribe, a plain `/deals` returns 200 because of the **session cookie**; a wrong `?token=` in the URL is still 403.)
    - Subscribe (POST). Show the token link, then the deals page with the three images ("images are fetched as their own GET requests, `image/png` and `image/jpeg`").
    - Home page -> **Click to get your rewards** -> log in with the same email a few times. Show the banner change New -> Returning -> Frequent.
+   - In the terminal, run `curl -i -H "If-Modified-Since: <the Last-Modified value>" localhost:8080/style.css` -> **304 Not Modified**, no body (web caching).
    - Open `subscribers.log`: "one line per visit, each with a timestamp and a new token."
    - Log in with an unsubscribed email: friendly 403.
 3. **Code (75 s).** `server.py` socket lifecycle (~lines 155-164) -> thread per connection -> `read_request()` -> `routes.py` `build_response()` -> `tier_for()`.

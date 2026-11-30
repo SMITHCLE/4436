@@ -12,6 +12,7 @@ import os
 import secrets
 import threading
 from datetime import datetime, timezone
+from email.utils import formatdate, parsedate_to_datetime
 from urllib.parse import parse_qs
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -21,6 +22,7 @@ LOG_FILE = os.path.join(BASE_DIR, "subscribers.log")
 # Status code -> reason phrase for the status line ("HTTP/1.1 404 Not Found").
 REASONS = {
     200: "OK",
+    304: "Not Modified",
     400: "Bad Request",
     403: "Forbidden",
     404: "Not Found",
@@ -68,6 +70,7 @@ def build_response(status, body, content_type="text/html; charset=utf-8", extra_
         "Content-Length": str(len(body)),  # tells the client where the body ends
         "Connection": "close",             # one request per TCP connection (simple)
         "Server": "SocketServer/1.0",
+        "Date": formatdate(usegmt=True),   # RFC 7231: origin servers send the current time
     }
     if extra_headers:
         headers.update(extra_headers)
@@ -149,7 +152,7 @@ def tier_for(visits):
 # --------------------------------------------------------------------------
 # Route handlers
 # --------------------------------------------------------------------------
-def serve_static(path):
+def serve_static(path, headers=None):
     if path == "/":
         path = "/index.html"
     if "." not in os.path.basename(path):   # pretty URL: /deals -> /deals.html
@@ -164,9 +167,22 @@ def serve_static(path):
     if os.path.commonpath([full, root]) != root or not os.path.isfile(full):
         return error_page(404, "Not Found")
 
+    # CONDITIONAL GET (web caching): tell the client when the file last changed. If the client
+    # already has a copy and sends If-Modified-Since, answer 304 with NO body: saves bandwidth.
+    mtime = int(os.path.getmtime(full))
+    cache_headers = {"Last-Modified": formatdate(mtime, usegmt=True)}
+    since = (headers or {}).get("if-modified-since")
+    if since:
+        try:
+            if mtime <= parsedate_to_datetime(since).timestamp():
+                return build_response(304, b"", extra_headers=cache_headers)
+        except (TypeError, ValueError):
+            pass                              # unparseable date: just send the file
+
     ext = os.path.splitext(full)[1].lower()
     with open(full, "rb") as f:
-        return build_response(200, f.read(), CONTENT_TYPES.get(ext, "application/octet-stream"))
+        return build_response(200, f.read(), CONTENT_TYPES.get(ext, "application/octet-stream"),
+                              extra_headers=cache_headers)
 
 
 def tier_block(name, visits):
@@ -188,9 +204,26 @@ def tier_block(name, visits):
     return f'<div class="tier {tier}"><span class="badge-tier">{label}</span><p>{msg}</p></div>'
 
 
-def serve_deals(path, query):
-    """Subscriber-only page: 403 Forbidden unless ?token= matches a logged token."""
-    token = parse_qs(query).get("token", [""])[0]
+def get_cookie(headers, name):
+    """Read one cookie from the request's Cookie header ("a=1; b=2")."""
+    for part in (headers or {}).get("cookie", "").split(";"):
+        key, _, value = part.strip().partition("=")
+        if key == name:
+            return value
+    return ""
+
+
+def session_cookie(token):
+    """Set-Cookie header value: the browser will send this back on every later request."""
+    return f"session={token}; Path=/; HttpOnly; SameSite=Lax"
+
+
+def serve_deals(path, query, headers):
+    """Subscriber-only page: 403 Forbidden unless the token is valid.
+    The token comes from ?token= (the URL link). If the URL has none, we fall back to the
+    session cookie set at subscribe/login time. A token in the URL is always checked on its own."""
+    tokens = parse_qs(query).get("token")
+    token = tokens[0] if tokens else get_cookie(headers, "session")
     entry = find_by_token(token)
     if entry is None:
         return error_page(403, "Forbidden")
@@ -233,7 +266,8 @@ def handle_subscribe(body):
     link = f"/deals?token={token}"
     return build_response(200, link_page(
         "Subscribed!", f"Thanks, {html.escape(name)}!",
-        f"<p>You're subscribed as <strong>{html.escape(email)}</strong>.</p>", link))
+        f"<p>You're subscribed as <strong>{html.escape(email)}</strong>.</p>", link),
+        extra_headers={"Set-Cookie": session_cookie(token)})
 
 
 def handle_login(body):
@@ -260,7 +294,8 @@ def handle_login(body):
     link = f"/deals?token={token}"
     return build_response(200, link_page(
         "Welcome back!", f"Welcome back, {html.escape(name)}!",
-        f"<p>This is visit <strong>#{visits}</strong>, so you're a <strong>{label}</strong> customer.</p>", link))
+        f"<p>This is visit <strong>#{visits}</strong>, so you're a <strong>{label}</strong> customer.</p>", link),
+        extra_headers={"Set-Cookie": session_cookie(token)})
 
 
 # --------------------------------------------------------------------------
@@ -271,6 +306,11 @@ GET_AND_POST = {"/login"}          # /login also has a GET page (the login form)
 
 
 def handle_request(method, path, query, headers, body):
+    # HEAD = GET without the body (clients use it to check size/type/modified-date cheaply).
+    if method == "HEAD" and path not in POST_ROUTES:
+        full = handle_request("GET", path, query, headers, body)
+        return full.split(b"\r\n\r\n", 1)[0] + b"\r\n\r\n"     # keep headers, drop body
+
     if path in POST_ROUTES:
         if method == "POST":
             return POST_ROUTES[path](body)
@@ -278,8 +318,8 @@ def handle_request(method, path, query, headers, body):
             return build_response(405, "<h1>405 Method Not Allowed</h1>", extra_headers={"Allow": "POST"})
 
     if method != "GET":
-        return build_response(405, "<h1>405 Method Not Allowed</h1>", extra_headers={"Allow": "GET"})
+        return build_response(405, "<h1>405 Method Not Allowed</h1>", extra_headers={"Allow": "GET, HEAD"})
 
     if path in PROTECTED_PATHS:
-        return serve_deals(path, query)
-    return serve_static(path)
+        return serve_deals(path, query, headers)
+    return serve_static(path, headers)

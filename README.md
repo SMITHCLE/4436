@@ -60,7 +60,22 @@ watch a request being parsed live. VS Code may offer to install the Python exten
    curl -i http://localhost:8080/images/donuts.png --output NUL
    curl -I http://localhost:8080/images/bread.jpg
    ```
-8. Extras: `curl -i -d "name=&email=x" http://localhost:8080/subscribe` -> 400;
+8. **Cookies** - subscribe sets a session cookie; the cookie jar sends it back, so `/deals` works without `?token=`
+   (a wrong `?token=` is still 403)
+   ```bash
+   curl -i -c jar.txt -d "name=Ann&email=ann@example.com" http://localhost:8080/subscribe
+   curl -i -b jar.txt http://localhost:8080/deals
+   ```
+9. **Conditional GET / caching** - copy the `Last-Modified` value from the first response into the second request -> 304, no body
+   ```bash
+   curl -i http://localhost:8080/style.css
+   curl -i -H "If-Modified-Since: PASTE_LAST_MODIFIED_HERE" http://localhost:8080/style.css
+   ```
+10. **HEAD** - headers only, no body
+   ```bash
+   curl -I http://localhost:8080/images/donuts.png
+   ```
+11. Extras: `curl -i -d "name=&email=x" http://localhost:8080/subscribe` -> 400;
    `curl -i http://localhost:8080/subscribe` -> 405.
 
 Check `cat subscribers.log` afterwards to see the logged subscriber and token.
