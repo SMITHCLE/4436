@@ -12,6 +12,10 @@ python3 server.py 9000     # or pick another port
 
 Open http://localhost:8080 in a browser. Stop with Ctrl+C.
 
+**In VS Code:** open this folder (File > Open Folder), then press **F5** (or Run > Start Debugging). The server starts in
+VS Code's built-in terminal, where each request is printed. Click a line number in `server.py` to set a breakpoint and
+watch a request being parsed live. VS Code may offer to install the Python extension; accept it.
+
 ## Project layout
 
 | Path | Purpose |
