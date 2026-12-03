@@ -118,19 +118,30 @@ per request (not a static file). Thresholds are two constants in `routes.py` (`R
   an email can log in as that customer; no HTTPS; thread-per-connection doesn't scale to thousands of clients;
   no keep-alive, caching or HEAD.
 
-## 8. Presentation script (about 4 minutes)
+## 8. Presentation plan (12 minutes, 5 slides)
 
-1. **Idea (30 s).** "Small local businesses want to reward customers. My MVP: visitors see promotions, subscribe to unlock exclusive deals, and returning customers log in for rewards. I built the networking core from scratch with raw sockets."
-2. **Demo (90 s)** with the terminal visible beside the browser:
-   - Home page loads: point at the terminal lines for `/`, `/style.css`, `/images/logo.png` ("one page = several separate HTTP requests").
-   - `/deals` without a token (before subscribing): **403**. Type `/nope`: **404**. (After you subscribe, a plain `/deals` returns 200 because of the **session cookie**; a wrong `?token=` in the URL is still 403.)
-   - Subscribe (POST). Show the token link, then the deals page with the three images ("images are fetched as their own GET requests, `image/png` and `image/jpeg`").
-   - Home page -> **Click to get your rewards** -> log in with the same email a few times. Show the banner change New -> Returning -> Frequent.
-   - In the terminal, run `curl -i -H "If-Modified-Since: <the Last-Modified value>" localhost:8080/style.css` -> **304 Not Modified**, no body (web caching).
-   - Open `subscribers.log`: "one line per visit, each with a timestamp and a new token."
-   - Log in with an unsubscribed email: friendly 403.
-3. **Code (75 s).** `server.py` socket lifecycle (~lines 155-164) -> thread per connection -> `read_request()` -> `routes.py` `build_response()` -> `tier_for()`.
-4. **Limits + future (30 s).** Email-only login, tokens in URLs, no HTTPS/database. Next step: package it as a plug-in/extension a business adds to its own site, with a database and business-defined promotions.
+Most of the time is the live project: about 6 minutes of demo + code, 5 minutes of slides.
+
+| Time | What | Where |
+|---|---|---|
+| 0:00-0:45 | Intro: a web server built on raw TCP sockets, no frameworks | Slide 1 (cover) |
+| 0:45-2:15 | The idea: subscribe, unlock, come back (MVP of a rewards service) | Slide 2 (idea) |
+| 2:15-3:45 | One request, start to finish (transport row, then application row) | Slide 3 (flow) |
+| 3:45-8:00 | **Live demo** (below) | Browser + terminal |
+| 8:00-10:00 | **Code walkthrough** (below) | VS Code |
+| 10:00-11:00 | Course concepts used / not used and why | Slide 4 (concepts) |
+| 11:00-12:00 | Limits, next steps (plug-in idea), questions | Slide 5 (limits) |
+
+**Demo order (about 4 min):** home page with the terminal visible -> `/deals` with no token = 403, `/nope` = 404 ->
+subscribe (POST), point at the token link -> click it, deals page with images (200) -> log in again with the same
+email until visit 4 to show New / Returning / Frequent -> open `subscribers.log` -> optional `curl.exe -i` on
+`style.css`, then with `If-Modified-Since` for a 304.
+
+**Code order (about 2 min):** `server.py` `main()` (socket, bind, listen, accept, thread per connection) ->
+`read_request()` (recv loop until the blank line, then Content-Length) -> `routes.py` `build_response()` ->
+`tier_for()` and `log_visit()`.
+
+Full speaker notes are in the presenter notes of the slide deck.
 
 ## 9. Questions a TA might ask
 
