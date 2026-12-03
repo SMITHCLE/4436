@@ -1,0 +1,24 @@
+<section id="flow" data-transition="fade">
+<p class="eyebrow">HOW IT WORKS</p>
+<h2>One request, start to finish</h2>
+<p class="pill net">TRANSPORT LAYER · TCP SOCKETS</p>
+<div class="cards" style="margin-bottom:32px">
+<div class="card"><p class="tag">1</p><p class="txt" style="color:#2B1D14">The browser opens a TCP connection to port 8080</p></div>
+<div class="card"><p class="tag">2</p><p class="txt" style="color:#2B1D14">accept() returns a new socket for this client</p></div>
+<div class="card"><p class="tag">3</p><p class="txt" style="color:#2B1D14">A new thread handles that connection</p></div>
+<div class="card"><p class="tag">4</p><p class="txt" style="color:#2B1D14">recv() until the blank line ends the headers</p></div>
+</div>
+<p class="pill">APPLICATION LAYER · HTTP</p>
+<div class="cards">
+<div class="card"><p class="tag">5</p><p class="txt" style="color:#2B1D14">Parse the request line and headers</p></div>
+<div class="card"><p class="tag">6</p><p class="txt" style="color:#2B1D14">Route by method and path</p></div>
+<div class="card"><p class="tag">7</p><p class="txt" style="color:#2B1D14">Build the response by hand</p></div>
+<div class="card"><p class="tag">8</p><p class="txt" style="color:#2B1D14">sendall(), then close the connection</p></div>
+</div>
+<p class="foot">Sunrise Bakery · socket web server</p>
+<aside>[About 1.5 min on this slide, then the live demo and the code. Slide 3 of 5.] This is one request from start to finish. Top row, the transport layer: the browser opens a TCP connection, my accept call returns a new socket for that client, I start a thread for it, and recv reads bytes until the blank line that ends the headers. Bottom row, the application layer: I parse the text, route by method and path, build the response by hand, send it, and close. HTTP is just text carried inside a TCP byte stream.
+
+NOW SWITCH TO THE LIVE DEMO (about 4 min, from 3:45): 1) Home page with the terminal visible beside it: one page makes several separate requests (HTML, CSS, logo). 2) Open /deals with no token: 403. Then /nope: 404. 3) Subscribe: a POST. Point at the token link and the session cookie. 4) Click the link: the deals page with images, 200. 5) Go back, click Click to get your rewards, log in with the same email; repeat until visit 4 and show New, Returning, Frequent. 6) Open subscribers.log: one line per visit with a timestamp and a new token. 7) If time: curl.exe -i on style.css, then again with If-Modified-Since for a 304.
+
+THEN THE CODE (about 2 min, from 8:00), in VS Code. Full line-by-line map is WALKTHROUGH.md in the repo.\n1) server.py lines 155-164: socket(AF_INET, SOCK_STREAM) is TCP over IPv4; bind attaches an IP and port; listen(50) lets the OS do the 3-way handshake and queue connections; accept returns a NEW socket per client; one thread per connection so the loop returns to accept.\n2) server.py lines 63-69 and 89-93 read_request: TCP is a byte stream with no message boundaries, so loop on recv until the blank line, then read Content-Length bytes.\n3) routes.py lines 63-79 build_response: HTTP is text: status line, headers, blank line, body. Content-Type (line 184) is why images render.\n4) routes.py lines 144-149 and 263-264: tier_for and the random token: state on a stateless protocol.\nIf time: routes.py 170-180 is caching (304); 161-168 is the path-traversal guard; 216-218 is the cookie.</aside>
+</section>

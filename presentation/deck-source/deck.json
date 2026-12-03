@@ -1,0 +1,52 @@
+{
+ "v": 5,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-01T17:30:00Z"
+ },
+ "lists": "css",
+ "format": {
+  "v": 1,
+  "shared": [
+   "project/deck.css"
+  ]
+ },
+ "title": "Sunrise Bakery - Socket Web Server",
+ "cover": "cover",
+ "order": [
+  "cover",
+  "idea",
+  "flow",
+  "concepts",
+  "limits"
+ ],
+ "sections": {
+  "intro": {
+   "description": "Who I am and the idea: rewards for small local businesses",
+   "start": "cover"
+  },
+  "how": {
+   "description": "How the server works, then the live demo and code walkthrough",
+   "start": "flow"
+  },
+  "wrap": {
+   "description": "Course concepts used, limits and next steps",
+   "start": "concepts"
+  }
+ },
+ "faces": {
+  "dm-serif-display": {
+   "family": "DM Serif Display",
+   "href": "https://fonts.googleapis.com/css2?family=DM+Serif+Display&display=swap"
+  },
+  "dm-sans": {
+   "family": "DM Sans",
+   "href": "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&display=swap"
+  },
+  "jetbrains-mono": {
+   "family": "JetBrains Mono",
+   "href": "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap"
+  }
+ },
+ "designSystems": []
+}

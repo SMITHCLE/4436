@@ -141,7 +141,7 @@ email until visit 4 to show New / Returning / Frequent -> open `subscribers.log`
 `read_request()` (recv loop until the blank line, then Content-Length) -> `routes.py` `build_response()` ->
 `tier_for()` and `log_visit()`.
 
-Full speaker notes are in the presenter notes of the slide deck.
+Full speaker notes: `presentation/SPEAKER_NOTES.docx` (and the presenter notes in the online deck).
 
 ## 9. Questions a TA might ask
 

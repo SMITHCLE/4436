@@ -1,0 +1,23 @@
+<section id="state" data-transition="fade">
+<p class="eyebrow">STATE ON A STATELESS PROTOCOL</p>
+<h2>HTTP forgets every request, so the server remembers</h2>
+<div class="two">
+<div class="col">
+<ul class="items lg">
+<li><b>Token:</b> 128 random bits, issued on every subscribe and login</li>
+<li><b>Cookie:</b> Set-Cookie: session=… so the browser sends it back</li>
+<li><b>Visit log:</b> subscribers.log, one line per visit with a timestamp</li>
+</ul>
+</div>
+<div class="col">
+<table class="tbl lg">
+<tr><th style="width:22%">Visits</th><th style="width:28%">Tier</th><th>Reward</th></tr>
+<tr><td>1</td><td>New</td><td>welcome message</td></tr>
+<tr><td>2–3</td><td>Returning</td><td>free coffee</td></tr>
+<tr><td>4+</td><td>Frequent</td><td>15% off, free cupcake</td></tr>
+</table>
+</div>
+</div>
+<p class="foot">Sunrise Bakery · socket web server</p>
+<aside>HTTP is stateless: each request stands alone. To remember customers I add state on the server. Every subscribe and every login gets a fresh random token, and I log it with a timestamp. The number of lines for an email is that customer’s visit count, and that decides the tier: new, returning, or frequent. I also send a session cookie so the browser sends the token back automatically. A token in the URL is still checked on its own, so a wrong token is always a 403.</aside>
+</section>

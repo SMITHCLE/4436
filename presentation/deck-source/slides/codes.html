@@ -1,0 +1,18 @@
+<section id="codes" data-transition="fade">
+<h2>GET, POST and status codes</h2>
+<div class="cards" style="margin-bottom:32px">
+<div class="card"><h3>GET</h3><p class="txt">Fetch pages and images. The token rides in the query string.</p></div>
+<div class="card"><h3>POST</h3><p class="txt">Send form data in the body: subscribe and login.</p></div>
+<div class="card"><h3>HEAD</h3><p class="txt">Headers only, no body. Cheap way to check a file.</p></div>
+</div>
+<table class="tbl">
+<tr><th style="width:14%">Code</th><th style="width:30%">Meaning</th><th>Where my site uses it</th></tr>
+<tr><td>200</td><td>OK</td><td>pages, images, a valid token</td></tr>
+<tr><td>304</td><td>Not Modified</td><td>the browser’s cached copy is still fresh</td></tr>
+<tr><td>403</td><td>Forbidden</td><td>/deals without a valid token</td></tr>
+<tr><td>404</td><td>Not Found</td><td>no such file</td></tr>
+<tr><td>405</td><td>Method Not Allowed</td><td>a GET sent to /subscribe</td></tr>
+</table>
+<p class="foot">Sunrise Bakery · socket web server</p>
+<aside>GET fetches pages and images, and in my site the token travels in the query string. POST sends the form in the request body. HEAD returns only the headers. For status codes: 200 is success. 304 means not modified: the browser already has the file, so the server sends no body, which saves bandwidth. 403 means the server understood but refuses, which is what you get on the deals page without a token. That is different from 404, where the page does not exist. 405 is the wrong method for that path.</aside>
+</section>

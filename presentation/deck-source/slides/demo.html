@@ -1,0 +1,14 @@
+<section id="demo" class="sun" data-transition="fade">
+<p class="eyebrow">LIVE DEMO</p>
+<h2>Let’s see it run</h2>
+<ol class="big-list">
+<li>Load the home page and watch the requests in the terminal</li>
+<li>Open /deals with no token: 403</li>
+<li>Subscribe: a POST, then my personal token link</li>
+<li>The deals page, with images: 200</li>
+<li>Log in again: the tier changes</li>
+<li>curl: raw headers and a 304</li>
+</ol>
+<p class="foot">Sunrise Bakery · socket web server</p>
+<aside>Switch to the browser with the terminal visible beside it. One: load the home page and point at the terminal, where one page makes several separate requests: HTML, CSS, the logo. Two: open /deals with no token to show the 403. Three: subscribe and show the token link. Four: the deals page with its images. Five: go back, log in with the same email, and show the banner change as the visit count grows. Six: in the terminal, run curl with an If-Modified-Since header on style.css to show a 304 with no body. If the demo breaks, the screenshots are on slide three.</aside>
+</section>

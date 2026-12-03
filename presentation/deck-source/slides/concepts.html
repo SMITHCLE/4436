@@ -1,0 +1,19 @@
+<section id="concepts" data-transition="fade">
+<p class="eyebrow">COURSE CONCEPTS</p>
+<h2>What this project uses</h2>
+<table class="tbl" style="font-size:26px">
+<tr><th style="width:34%">Concept</th><th>Where it shows up</th></tr>
+<tr><td>Client-server model</td><td>browser and server.py</td></tr>
+<tr><td>TCP sockets and byte stream</td><td>bind, listen, accept, recv; read until the blank line</td></tr>
+<tr><td>HTTP request and response</td><td>parse_head() and build_response()</td></tr>
+<tr><td>GET, POST, HEAD</td><td>pages, forms, headers only</td></tr>
+<tr><td>Status codes</td><td>200, 304, 400, 403, 404, 405</td></tr>
+<tr><td>Content-Type</td><td>HTML, CSS, PNG, JPEG</td></tr>
+<tr><td>Cookies</td><td>Set-Cookie session</td></tr>
+<tr><td>Web caching</td><td>Last-Modified, If-Modified-Since, 304</td></tr>
+<tr><td>Multithreading</td><td>one thread per connection</td></tr>
+</table>
+<p class="note" style="margin-top:28px;font-size:30px">Not used, on purpose: UDP · HTTPS/TLS · persistent connections</p>
+<p class="foot">Sunrise Bakery · socket web server</p>
+<aside>[About 1 min, at about 10:00. Slide 4 of 5.] Back to the slides. This is how the project maps to the course. Go down the table quickly and tie each row to something you just showed: the client-server model and TCP sockets are the foundation; HTTP request and response and the methods are the application layer; status codes you saw as 403 and 404; Content-Type is why the images render; cookies and tokens give a stateless protocol some memory; Last-Modified and If-Modified-Since with a 304 is web caching; and threads let many clients connect at once. Then say what you did not use and why: UDP, because HTTP runs over TCP; HTTPS, because TLS is a separate layer; and persistent connections, to keep the code simple.</aside>
+</section>
